@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Der verschlossene Schatz</title>
+<meta name="claude:search" content="Ein Escape-Room-Spiel für Gruppen im Religionsunterricht: Sechs Räume mit Bibelfragen öffnen, Buchstaben sammeln und mit dem Lösungswort die Schatzkiste aufschließen. Die Seite zeigt eine goldene Schatzkiste auf petrolfarbenem Grund, darunter sechs Türen, dazu Timer, Tipps und Strafminuten. Ähnlich einem Rätsel- oder Exit-Spiel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@600;700&family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: ein Spiel für 10- bis 11-Jährige, abenteuerlich und warm, aber ruhig genug für den Religionsunterricht
+   IDEA die Schatzkammer: eine verschlossene Schatzkiste mit sechs Buchstabenfeldern, davor sechs Türen zu den Stunden der Einheit
+   PICTURE große goldene Schatzkiste mit Vorhängeschloss; am Ende springt der Deckel auf und ein Spiegel kommt heraus
+   COLOUR tiefer Petrolgrund wie in der Stunden-PPT, Gold dominiert, jede Tür in ihrer Raumfarbe (Lila, Petrol, Koralle, Dunkelgold, Wasserblau, Gold)
+   TYPE Bookman Old Style (Ersatz Gelasio) für Titel, Calibri (Ersatz Carlito) für Text
+   LAYOUT Laptop/iPad quer: Kiste links, Türen 3×2 rechts; iPad hoch/Handy: Kiste oben, Türen darunter; Räume als eine ruhige Spalte */
+:root{color-scheme:light;--pet:#16676B;--petd:#0D4649;--gold:#F6B23C;--goldd:#C98A1C;--coral:#E8644E;--lila:#7A5CC2;--ink:#23313A;--grey:#5E6B73;--cream:#FFF8EA;--ok:#1E8A5A;--bad:#C0392B;--head:"Bookman Old Style","Bookman",Gelasio,Georgia,serif;--text:Calibri,Carlito,system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:#0B3E41;color:var(--ink);font:17px/1.5 var(--text);-webkit-tap-highlight-color:transparent;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+h1,h2,h3{font-family:var(--head);font-weight:700;letter-spacing:-.01em;margin:0;line-height:1.1}
+.sky{min-height:100vh;background:radial-gradient(120% 70% at 50% -10%,#1E8487 0%,#11585B 45%,#0B3E41 100%);color:#fff;padding:16px max(16px,4vw) 40px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;max-width:1240px;margin:0 auto 18px}
+.bar .grp{font-family:var(--head);font-size:20px;font-weight:700;margin-right:auto}
+.pill{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:999px;padding:6px 14px;font-weight:700;white-space:nowrap}
+.pill b{font-variant-numeric:tabular-nums;font-size:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 22px;border-radius:14px;background:var(--gold);color:var(--ink);font-weight:700;font-size:18px;box-shadow:0 3px 0 var(--goldd)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--goldd)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.btn.ghost{background:rgba(255,255,255,.14);color:#fff;box-shadow:none}
+.btn.light{background:#fff;color:var(--ink);box-shadow:0 3px 0 #d9d2c3}
+/* Start */
+.start{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;min-height:calc(100vh - 56px)}
+.start h1{font-size:clamp(36px,5.4vw,56px);color:var(--gold);margin-bottom:14px;text-wrap:balance}
+.story{font-size:19px;max-width:34em;margin:0 0 16px}
+.rules{margin:0 0 20px;padding:0;list-style:none;display:grid;gap:6px}
+.rules li{display:flex;gap:10px;align-items:flex-start}
+.rules li::before{content:"";flex:none;width:10px;height:10px;margin-top:8px;border-radius:3px;background:var(--gold);transform:rotate(45deg)}
+.namerow{display:flex;flex-wrap:wrap;gap:10px}
+.namerow input{flex:1 1 240px;min-height:52px;border-radius:14px;border:2px solid rgba(255,255,255,.5);background:#fff;color:var(--ink);font:inherit;font-size:19px;padding:10px 14px}
+.resume{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.1);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* Kiste */
+.chestbox{position:relative}
+.chest{width:100%;height:auto;display:block;overflow:visible}
+.chest .lid{transition:transform 1.4s cubic-bezier(.2,.9,.25,1.2);transform-origin:180px 124px}
+.chest.open .lid{transform:translateY(-70px) rotate(-9deg)}
+.chest .glow,.chest .inside{opacity:0;transition:opacity 1s .5s}
+.chest.open .glow,.chest.open .inside{opacity:1}
+.chest.open .padlock{opacity:0;transition:opacity .3s}
+/* Karte */
+.map{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+.treasure{position:sticky;top:12px;background:rgba(0,0,0,.16);border-radius:24px;padding:18px 18px 22px;text-align:center}
+.treasure h2{font-size:26px;color:var(--gold);margin-bottom:4px}
+.treasure p{margin:0 0 6px;color:#e9f3f2}
+.slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-width:420px;margin:10px auto 16px}
+.slot{aspect-ratio:1/1.1;border-radius:12px;background:rgba(255,255,255,.1);border:3px dashed rgba(246,178,60,.55);display:grid;place-items:center;font:700 clamp(24px,3.4vw,38px)/1 var(--head);color:var(--ink)}
+.slot.got{background:var(--gold);border:3px solid #fff3d0;box-shadow:0 3px 0 var(--goldd)}
+.slot small{display:block;font:700 12px/1 var(--text);color:#cfe3e2;margin-top:4px}
+.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.door{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:26px 12px 16px;min-height:220px;border-radius:999px 999px 18px 18px/150px 150px 18px 18px;background:var(--c);color:#fff;border:4px solid rgba(255,255,255,.55);box-shadow:inset 0 -10px 0 rgba(0,0,0,.14),0 6px 0 rgba(0,0,0,.25);transition:transform .15s}
+.door:active{transform:scale(.98)}
+.door.dark{color:var(--ink)}
+.door .ic{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center}
+.door .ic svg{width:52px;height:52px}
+.door .nr{font-weight:700;font-size:15px;opacity:.9}
+.door .dn{font:700 19px/1.15 var(--head);text-wrap:balance}
+.dots{display:flex;gap:6px;margin-top:auto}
+.dots i{width:12px;height:12px;border-radius:50%;border:2px solid currentColor;opacity:.85}
+.dots i.on{background:currentColor}
+.door .won{position:absolute;top:-10px;right:-6px;width:52px;height:52px;border-radius:14px;background:var(--gold);color:var(--ink);border:3px solid #fff;display:grid;place-items:center;font:700 30px/1 var(--head);transform:rotate(8deg);box-shadow:0 3px 0 var(--goldd)}
+.finalbtn{margin-top:6px;width:100%}
+.lockin{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}
+.lockin input{width:min(100%,260px);min-height:56px;border-radius:14px;border:3px solid var(--gold);text-align:center;font:700 28px/1 var(--head);letter-spacing:.3em;text-transform:uppercase;color:var(--ink);padding:6px 4px 6px 14px}
+.msg{min-height:1.5em;margin:8px 0 0;font-weight:700}
+.msg.bad{color:#ffd1c9}
+/* Raum */
+.room{min-height:100vh;background:var(--t);padding-bottom:40px}
+.rhead{background:var(--c);color:#fff;padding:14px max(16px,4vw) 18px}
+.rhead.dark{color:var(--ink)}
+.rhead .in{max-width:900px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 16px;align-items:center}
+.rhead .back{grid-column:1/-1;justify-self:start;min-height:44px;padding:6px 14px;border-radius:12px;background:rgba(255,255,255,.18);font-weight:700}
+.rhead .ic svg{width:64px;height:64px;display:block}
+.rhead h2{font-size:clamp(26px,4vw,36px)}
+.rhead .tp{margin:2px 0 0;font-weight:700;opacity:.92}
+.rhead .clock{text-align:right;font-weight:700;white-space:nowrap}
+.rhead .clock b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.steps{max-width:900px;margin:18px auto 0;padding:0 max(16px,3vw);display:grid;gap:14px}
+.step{background:#fff;border-radius:18px;padding:16px 18px 18px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.step.done{background:#fbfffc;box-shadow:inset 0 0 0 2px #bfe3cf}
+.sh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start}
+.lbl{font:700 22px/1.2 var(--head);color:var(--c2)}
+.q{margin:0;font-size:19px;font-weight:700}
+.lock{width:40px;height:40px}
+.lock .sk{transition:transform .5s}
+.done .lock .sk{transform:translate(9px,-5px) rotate(18deg);transform-origin:26px 18px}
+.body{margin:12px 0 0 34px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;min-height:50px;padding:10px 14px;border-radius:12px;background:var(--t);border:2px solid transparent;font-size:18px}
+.opt::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;border:2.5px solid var(--c2);background:#fff}
+.opt.sel{border-color:var(--c2);background:#fff}
+.opt.sel::before{background:radial-gradient(circle,var(--c2) 45%,#fff 50%)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:48px;padding:8px 16px;border-radius:999px;background:var(--t);border:2px solid transparent;font-size:18px;font-weight:700}
+.chip.sel{background:var(--c2);color:#fff}
+.multi .chip.sel{background:var(--c2);color:#fff}
+.gap{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:19px}
+.gap input{min-height:50px;width:min(100%,260px);border-radius:12px;border:2px solid #b9c3c8;padding:8px 12px;font:inherit;font-size:19px;color:var(--ink);background:#fff}
+.gap input.num{width:110px;text-align:center}
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:8px;border-radius:14px;border:2px dashed #c9d1d5;margin-bottom:10px}
+.pool:empty::after{content:"Alles einsortiert";color:var(--grey);align-self:center;padding-left:6px}
+.bins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bin{border-radius:14px;padding:10px;min-height:120px;text-align:left;background:var(--t);border:3px solid transparent;display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.bin.ready{border-color:var(--c2);border-style:dashed}
+.bin h4{margin:0;font:700 17px/1.2 var(--head);color:var(--c2)}
+.bin .chips{gap:6px}
+.chip.inbin{background:#fff}
+.orders{display:grid;gap:8px}
+.ord{display:flex;align-items:center;gap:12px;text-align:left;min-height:50px;padding:8px 12px;border-radius:12px;background:var(--t);font-size:18px}
+.ord .n{flex:none;width:38px;height:38px;border-radius:10px;border:2.5px solid var(--c2);display:grid;place-items:center;font:700 20px/1 var(--head);background:#fff;color:var(--c2)}
+.ord.has .n{background:var(--c2);color:#fff}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:14px 0 0 34px}
+.chk{min-height:50px;padding:8px 20px;border-radius:12px;background:var(--c2);color:#fff;font-weight:700;font-size:18px}
+.chk[disabled]{opacity:.45;cursor:not-allowed}
+.fb{font-weight:700}
+.fb.bad{color:var(--bad)}
+.solved{margin:10px 0 0 34px;color:var(--ok);font-weight:700}
+.solved span{color:var(--ink);font-weight:400}
+.link{color:var(--grey);text-decoration:underline;font-size:16px;min-height:44px;padding:0 4px}
+.hintbox{max-width:900px;margin:18px auto 0;padding:0 max(16px,3vw)}
+.hint{background:#fff;border-radius:18px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.hint p{margin:0;flex:1 1 300px}
+.hint.shown{background:var(--cream);box-shadow:inset 0 0 0 2px var(--gold)}
+.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:none}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+/* Dialog */
+.veil{position:fixed;inset:0;background:rgba(6,30,32,.72);display:grid;place-items:center;padding:18px;z-index:10}
+.dlg{background:#fff;color:var(--ink);border-radius:22px;max-width:460px;width:100%;padding:24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.dlg h3{font-size:28px;margin-bottom:8px}
+.dlg .big{width:120px;height:132px;margin:10px auto 12px;border-radius:20px;background:var(--gold);border:5px solid #fff3d0;box-shadow:0 5px 0 var(--goldd);display:grid;place-items:center;font:700 80px/1 var(--head)}
+.dlg .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+/* Ende */
+.end{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;min-height:calc(100vh - 56px)}
+.end h1{font-size:clamp(34px,5vw,54px);color:var(--gold);text-wrap:balance}
+.end .sub{font-family:var(--head);font-size:24px;margin:8px 0 18px}
+.res{background:rgba(255,255,255,.1);border-radius:18px;padding:8px 18px;margin-bottom:18px}
+.res div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.15)}
+.res div:last-child{border:0;font-size:22px;color:var(--gold)}
+.res b{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:900px){.map{grid-template-columns:minmax(0,1fr)}.treasure{position:static;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:6px 18px;align-items:center;text-align:left}.treasure .chestbox{grid-row:span 4}.slots{margin:6px 0 10px}}
+@media (max-width:760px){.start,.end{grid-template-columns:minmax(0,1fr);min-height:0}.start .chestbox,.end .chestbox{max-width:360px;margin:0 auto;order:-1}}
+@media (max-width:600px){.doors{grid-template-columns:repeat(2,minmax(0,1fr))}.treasure{display:block;text-align:center}.body,.foot,.solved{margin-left:0}.bins{grid-template-columns:minmax(0,1fr)}.door{min-height:200px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="sky"><h1 style="color:#F6B23C">Der verschlossene Schatz</h1><p>Das Spiel wird geladen …</p></div></div>
+<script>
+{
+const ROOMS = [{"n": 1, "letter": "S", "name": "Die Bibliothek", "topic": "Die Bibel als Bibliothek", "color": "7A5CC2", "tint": "ECE6F8", "icon": "books", "hint": "Schaut ins Inhaltsverzeichnis eurer Bibel: Alles vor Matthäus gehört zum Alten Testament. Zuerst wurde erzählt, dann aufgeschrieben. Die Bibel hat 39 + 27 Bücher.", "steps": [{"id": "1a", "type": "sort", "q": "Sortiert die 8 Bücher ins richtige Regal.", "paper": "Sortiert die Bücher: Schreibt AT oder NT dazu.", "bins": ["Altes Testament", "Neues Testament"], "short": ["AT", "NT"], "items": ["Matthäus", "Genesis", "Offenbarung", "Psalmen", "Markus", "Daniel", "Römerbrief", "Jesaja"], "answer": [1, 0, 1, 0, 1, 0, 1, 0]}, {"id": "1b", "type": "order", "q": "Wie ist die Bibel entstanden? Bringt die Ereignisse in die richtige Reihenfolge.", "paper": "Wie ist die Bibel entstanden? Nummeriert von 1 bis 4.", "items": ["Die Evangelien entstehen.", "Man erzählt mündlich von Gott.", "Der Kanon steht fest.", "Erste Texte zur Zeit König Davids."], "answer": [3, 1, 4, 2]}, {"id": "1c", "type": "number", "q": "Wie viele Bücher hat die Bibel?", "post": "Bücher", "accept": ["66", "sechsundsechzig"], "solution": "66"}, {"id": "1d", "type": "choice", "q": "Was bedeutet das Wort „Kanon“?", "options": ["ein besonders altes Buch", "eine Kirche in Rom", "Richtschnur: die feste Liste der biblischen Bücher"], "answer": 2}]}, {"n": 2, "letter": "C", "name": "Sturm auf dem See", "topic": "Angst und Halt · Mt 14", "color": "16676B", "tint": "DDF0EE", "icon": "boat", "hint": "Im Film hält das Mädchen einen Taktstock in der Hand. Lest Mt 14,22-33 Vers für Vers mit. In Vers 30 bittet Petrus Jesus um Rettung.", "steps": [{"id": "2a", "type": "choice", "q": "Was macht das Mädchen im Film „Monstersinfonie“ mit den Monstern?", "options": ["Sie läuft schreiend nach Hause.", "Sie dirigiert die Monster wie ein Orchester.", "Sie sperrt die Monster in einen Käfig."], "answer": 1}, {"id": "2b", "type": "order", "q": "Bringt die Szenen aus Mt 14,22-33 in die richtige Reihenfolge.", "paper": "Bringt die Szenen aus Mt 14,22-33 in die richtige Reihenfolge. Nummeriert von 1 bis 6.", "items": ["Petrus sieht den Wind und sinkt.", "Die Jünger sind im Boot im Sturm.", "Jesus ergreift Petrus’ Hand.", "Jesus kommt über das Wasser.", "Petrus steigt aus dem Boot.", "Jesus sagt: „Fürchtet euch nicht!“"], "answer": [5, 1, 6, 2, 4, 3]}, {"id": "2c", "type": "text", "q": "Schlagt Mt 14,30 nach. Was ruft Petrus?", "ref": "Mt 14,30", "pre": "„Herr,", "post": "mich!“", "accept": ["rette", "retten", "hilf", "helfe"], "solution": "rette"}]}, {"n": 3, "letter": "H", "name": "Der Regenbogen", "topic": "Der Bund · Gen 9", "color": "E8644E", "tint": "FBE1DC", "icon": "rainbow", "hint": "In Gen 9,13 sagt Gott: „Meinen … habe ich gesetzt in die Wolken.“ Ein Bund heißt: sich verlassen können, sein Versprechen halten, beide machen mit, und es hält lange. Noahs Name im Koran beginnt auch mit N.", "steps": [{"id": "3a", "type": "text", "q": "Schlagt Gen 9,13 nach. Was setzt Gott als Zeichen seines Bundes in die Wolken?", "ref": "Gen 9,13", "pre": "Gott setzt seinen", "post": "in die Wolken.", "accept": ["bogen", "regenbogen"], "solution": "Bogen (Regenbogen)"}, {"id": "3b", "type": "multi", "q": "Welche vier Merkmale hat ein Bund? Wählt genau vier aus.", "paper": "Welche vier Merkmale hat ein Bund? Kreuzt genau vier an.", "options": ["Vertrauen", "Streit", "Verpflichtung", "Zufall", "Gegenseitigkeit", "Geld", "Dauer"], "answer": [0, 2, 4, 6]}, {"id": "3c", "type": "choice", "q": "Wie heißt Noah im Koran?", "options": ["Nuh", "Musa", "Ibrahim"], "answer": 0}]}, {"n": 4, "letter": "A", "name": "Die Löwengrube", "topic": "Daniel · Dan 6", "color": "C98A1C", "tint": "FDEFD2", "icon": "lion", "hint": "Lest Dan 6,11: Daniel kniet am offenen Fenster. Zählt genau mit! In Dan 6,23 schickt Gott einen Boten vom Himmel.", "steps": [{"id": "4a", "type": "choice", "q": "Warum wird Daniel in die Löwengrube geworfen?", "options": ["Er hat dem König Gold gestohlen.", "Er hat einen Löwen geärgert.", "Er betet weiter zu Gott, obwohl der König es verboten hat."], "answer": 2}, {"id": "4b", "type": "number", "q": "Wie oft am Tag betet Daniel?", "post": "-mal am Tag", "accept": ["3", "drei", "dreimal", "3mal"], "solution": "3"}, {"id": "4c", "type": "text", "q": "Schlagt Dan 6,23 nach. Wer hat den Löwen den Rachen zugehalten?", "ref": "Dan 6,23", "pre": "", "post": "", "accept": ["engel"], "solution": "ein Engel (von Gott gesandt)"}]}, {"n": 5, "letter": "T", "name": "Der Brunnen in der Wüste", "topic": "Hagar und Hadschar · Gen 16 und 21", "color": "2C7DA0", "tint": "DCEEF5", "icon": "well", "hint": "In Gen 16,13 gibt Hagar Gott einen Namen, weil Gott sie nicht übersehen hat. Hadschar läuft so oft hin und her, wie eine Woche Tage hat.", "steps": [{"id": "5a", "type": "text", "q": "Schlagt Gen 16,13 nach und ergänzt.", "ref": "Gen 16,13", "pre": "„Du bist ein Gott, der mich", "post": ".“", "accept": ["sieht"], "solution": "sieht"}, {"id": "5b", "type": "number", "q": "Wie oft läuft Hadschar zwischen den Hügeln Safa und Marwa hin und her?", "post": "-mal", "accept": ["7", "sieben", "siebenmal", "7mal"], "solution": "7"}, {"id": "5c", "type": "choice", "q": "Wie heißt die Quelle, die im Islam für Hadschar und Ismail sprudelt?", "options": ["Jordan", "Zamzam", "Nil"], "answer": 1}]}, {"n": 6, "letter": "Z", "name": "Die Schatzkammer", "topic": "Geschöpf, Anerkennung, Vaterunser", "color": "F6B23C", "tint": "FEF4DE", "icon": "gem", "dark": true, "hint": "Das Wort in Ps 139,14 fängt mit w an. Nur einer hat alles gemacht: der Schöpfer. Bei Gott musst du nichts leisten, um wertvoll zu sein. Und Brot ist zum Essen da.", "steps": [{"id": "6a", "type": "text", "q": "Schlagt Ps 139,14 nach und ergänzt.", "ref": "Ps 139,14", "pre": "„Ich danke dir dafür, dass ich", "post": "gemacht bin.“", "accept": ["wunderbar"], "solution": "wunderbar"}, {"id": "6b", "type": "sort", "q": "Wer ist der Schöpfer, wer ist ein Geschöpf? Ordnet zu.", "paper": "Schreibt S für Schöpfer oder G für Geschöpf dazu.", "bins": ["Schöpfer", "Geschöpf"], "short": ["S", "G"], "items": ["der Mensch", "Gott", "ein Apfelbaum", "ein Löwe"], "answer": [1, 0, 1, 1]}, {"id": "6c", "type": "choice", "q": "Ben verliert seinen Stammplatz in der Fußballmannschaft. Was sagt Gott zu ihm?", "options": ["„Du bist wertvoll, auch ohne Stammplatz. Dafür musst du nichts leisten.“", "„Trainiere mehr, dann bist du wieder etwas wert.“", "„Nur wer gewinnt, ist wertvoll.“"], "answer": 0}, {"id": "6d", "type": "choice", "q": "Welches Bedürfnis steckt in der Bitte „Unser tägliches Brot gib uns heute“?", "options": ["Schutz", "Vergebung", "Nahrung: genug zum Leben haben"], "answer": 2}]}];
+const ICONS = {"1": "<rect x=\"8\" y=\"51\" width=\"48\" height=\"5\" rx=\"1.5\" fill=\"#FFFFFF\"/>\n<rect x=\"10\" y=\"16\" width=\"11\" height=\"35\" rx=\"2\" fill=\"#FFFFFF\"/><rect x=\"10\" y=\"21\" width=\"11\" height=\"2.5\" fill=\"#7A5CC2\"/><rect x=\"10\" y=\"44\" width=\"11\" height=\"2.5\" fill=\"#7A5CC2\"/>\n<rect x=\"23\" y=\"9\" width=\"11\" height=\"42\" rx=\"2\" fill=\"#FFFFFF\"/><rect x=\"23\" y=\"15\" width=\"11\" height=\"2.5\" fill=\"#7A5CC2\"/><rect x=\"23\" y=\"44\" width=\"11\" height=\"2.5\" fill=\"#7A5CC2\"/>\n<rect x=\"36\" y=\"20\" width=\"8.5\" height=\"31\" rx=\"2\" fill=\"#FFFFFF\"/><rect x=\"36\" y=\"25\" width=\"8.5\" height=\"2.5\" fill=\"#7A5CC2\"/>\n<g transform=\"rotate(-14 56 51)\"><rect x=\"47.5\" y=\"17\" width=\"8.5\" height=\"34\" rx=\"2\" fill=\"#FFFFFF\" stroke=\"#7A5CC2\" stroke-width=\"1.6\"/><rect x=\"47.5\" y=\"22\" width=\"8.5\" height=\"2.5\" fill=\"#7A5CC2\"/></g>", "2": "<rect x=\"30\" y=\"7\" width=\"3\" height=\"34\" fill=\"#FFFFFF\"/>\n<path d=\"M34.5 10 L34.5 37 L51 37 Z\" fill=\"#FFFFFF\"/><path d=\"M28.5 16 L28.5 37 L16 37 Z\" fill=\"#FFFFFF\"/>\n<path d=\"M9 40 H55 L48.5 50 H15.5 Z\" fill=\"#FFFFFF\"/>\n<path d=\"M4 57 q7 -6 14 0 t14 0 t14 0 t14 0\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"4\" stroke-linecap=\"round\"/>", "3": "<path d=\"M9 47 A23 23 0 0 1 55 47\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"6\"/>\n<path d=\"M18 47 A14 14 0 0 1 46 47\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"5\"/>\n<path d=\"M26 47 A6 6 0 0 1 38 47\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"4\"/>\n<circle cx=\"9\" cy=\"48\" r=\"6\" fill=\"#FFFFFF\"/><circle cx=\"16\" cy=\"50\" r=\"5\" fill=\"#FFFFFF\"/><rect x=\"3\" y=\"49\" width=\"19\" height=\"7\" rx=\"3.5\" fill=\"#FFFFFF\"/>\n<circle cx=\"55\" cy=\"48\" r=\"6\" fill=\"#FFFFFF\"/><circle cx=\"48\" cy=\"50\" r=\"5\" fill=\"#FFFFFF\"/><rect x=\"42\" y=\"49\" width=\"19\" height=\"7\" rx=\"3.5\" fill=\"#FFFFFF\"/>", "4": "<circle cx=\"51.0\" cy=\"33.0\" r=\"8.5\" fill=\"#FFFFFF\"/><circle cx=\"48.5\" cy=\"42.5\" r=\"8.5\" fill=\"#FFFFFF\"/><circle cx=\"41.5\" cy=\"49.5\" r=\"8.5\" fill=\"#FFFFFF\"/><circle cx=\"32.0\" cy=\"52.0\" r=\"8.5\" fill=\"#FFFFFF\"/><circle cx=\"22.5\" cy=\"49.5\" r=\"8.5\" fill=\"#FFFFFF\"/><circle cx=\"15.5\" cy=\"42.5\" r=\"8.5\" fill=\"#FFFFFF\"/><circle cx=\"13.0\" cy=\"33.0\" r=\"8.5\" fill=\"#FFFFFF\"/><circle cx=\"15.5\" cy=\"23.5\" r=\"8.5\" fill=\"#FFFFFF\"/><circle cx=\"22.5\" cy=\"16.5\" r=\"8.5\" fill=\"#FFFFFF\"/><circle cx=\"32.0\" cy=\"14.0\" r=\"8.5\" fill=\"#FFFFFF\"/><circle cx=\"41.5\" cy=\"16.5\" r=\"8.5\" fill=\"#FFFFFF\"/><circle cx=\"48.5\" cy=\"23.5\" r=\"8.5\" fill=\"#FFFFFF\"/><circle cx=\"32\" cy=\"33\" r=\"15.5\" fill=\"#FFFFFF\" stroke=\"#C98A1C\" stroke-width=\"2.6\"/>\n<circle cx=\"26.5\" cy=\"30\" r=\"2.3\" fill=\"#C98A1C\"/><circle cx=\"37.5\" cy=\"30\" r=\"2.3\" fill=\"#C98A1C\"/>\n<path d=\"M28.5 36 H35.5 L32 40 Z\" fill=\"#C98A1C\"/>\n<path d=\"M32 40 V42.5 M27 43 Q32 47 37 43\" fill=\"none\" stroke=\"#C98A1C\" stroke-width=\"2\" stroke-linecap=\"round\"/>", "5": "<path d=\"M7 22 L32 8 L57 22 Z\" fill=\"#FFFFFF\"/>\n<rect x=\"14\" y=\"22\" width=\"4\" height=\"21\" fill=\"#FFFFFF\"/><rect x=\"46\" y=\"22\" width=\"4\" height=\"21\" fill=\"#FFFFFF\"/>\n<rect x=\"14\" y=\"26\" width=\"36\" height=\"3\" fill=\"#FFFFFF\"/><rect x=\"31\" y=\"29\" width=\"2\" height=\"7\" fill=\"#FFFFFF\"/>\n<path d=\"M27 36 H37 L35.5 42 H28.5 Z\" fill=\"#FFFFFF\"/>\n<rect x=\"9\" y=\"43\" width=\"46\" height=\"15\" rx=\"2\" fill=\"#FFFFFF\"/>\n<path d=\"M9 50.5 H55 M20 43 V50.5 M44 43 V50.5 M32 50.5 V58\" stroke=\"#2C7DA0\" stroke-width=\"2\"/>", "6": "<path d=\"M18 12 H46 L58 26 L32 56 L6 26 Z\" fill=\"#23313A\"/>\n<path d=\"M6 26 H58 M18 12 L25 26 L32 56 L39 26 L46 12 M25 26 L32 12 L39 26\" fill=\"none\" stroke=\"#F6B23C\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/>"};
+const WORD = "SCHATZ";
+const KEY = "schatz-escape-v1";
+const COOL = 10000;
+
+const blank = () => ({v:1, view:"start", room:0, group:"", start:0, end:0, hints:{}, solved:{}, ans:{}, cool:{}, opened:false});
+let S = blank();
+let sel = {};          // markierte Karte beim Sortieren (nur im Moment)
+let modal = null;      // {type, room}
+
+const $ = s => document.querySelector(s);
+const app = $("#app");
+const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const room = n => ROOMS.find(r => r.n === n);
+const roomDone = r => r.steps.every(st => S.solved[st.id]);
+const doneCount = () => ROOMS.filter(roomDone).length;
+const hintCount = () => Object.keys(S.hints).length;
+const elapsed = () => S.start ? ((S.end || Date.now()) - S.start) : 0;
+const fmt = ms => { const s = Math.max(0, Math.floor(ms / 1000)); const m = Math.floor(s / 60); return `${m}:${String(s % 60).padStart(2, "0")}`; };
+const total = () => elapsed() + hintCount() * 60000;
+const col = r => "#" + r.color, tint = r => "#" + r.tint;
+const fg = r => r.dark ? "#C98A1C" : col(r);
+
+/* --- Antworten prüfen --- */
+const norm = s => String(s || "").toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+  .replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+function lev(a, b) {
+  const d = Array.from({length: a.length + 1}, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function textOk(input, accept, isNum) {
+  const n = norm(input);
+  if (!n) return false;
+  const cands = [n, n.replace(/ /g, ""), ...n.split(" ")];
+  if (isNum) cands.push(n.replace(/ ?(mal|x)$/, ""));
+  return accept.some(a => {
+    const A = norm(a);
+    const tol = /^\d+$/.test(A) ? 0 : (A.length <= 5 ? 1 : 2);
+    return cands.some(c => c && lev(c, A) <= tol);
+  });
+}
+function filled(st) {
+  const a = S.ans[st.id];
+  if (st.type === "choice") return a !== undefined && a !== null;
+  if (st.type === "multi") return Array.isArray(a) && a.length > 0;
+  if (st.type === "sort") return Array.isArray(a) && a.every(x => x >= 0);
+  if (st.type === "order") return Array.isArray(a) && a.every(x => x > 0);
+  return !!norm(a);
+}
+function check(st) {
+  const a = S.ans[st.id];
+  if (st.type === "choice") return {ok: a === st.answer};
+  if (st.type === "multi") return {ok: [...a].sort().join() === [...st.answer].sort().join(), msg: "Noch nicht richtig. Es sind genau vier Merkmale."};
+  if (st.type === "sort") { const r = a.filter((x, i) => x === st.answer[i]).length; return {ok: r === a.length, msg: `${r} von ${a.length} sind richtig einsortiert.`}; }
+  if (st.type === "order") { const r = a.filter((x, i) => x === st.answer[i]).length; return {ok: r === a.length, msg: `${r} von ${a.length} stehen an der richtigen Stelle.`}; }
+  return {ok: textOk(a, st.accept, st.type === "number")};
+}
+
+/* --- Zeichnungen --- */
+const icon = (r, size) => `<svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true">${ICONS[r.n]}</svg>`;
+const lockSvg = c => `<svg class="lock" viewBox="0 0 52 52" aria-hidden="true"><path class="sk" d="M16 24v-7a10 10 0 0 1 20 0v7" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/><rect x="9" y="23" width="34" height="24" rx="6" fill="${c}"/><circle cx="26" cy="33" r="3.6" fill="#fff"/><rect x="24.4" y="34" width="3.2" height="7" rx="1.6" fill="#fff"/></svg>`;
+function chest(open) {
+  return `<svg class="chest${open ? " open" : ""}" viewBox="0 0 360 270" role="img" aria-label="${open ? "Die offene Schatzkiste mit einem Spiegel" : "Die verschlossene Schatzkiste"}">
+  <defs>
+    <linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F9C35A"/><stop offset="1" stop-color="#C98A1C"/></linearGradient>
+    <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCD683"/><stop offset="1" stop-color="#E39E2C"/></linearGradient>
+    <radialGradient id="gg"><stop offset="0" stop-color="#FFF1BF" stop-opacity=".95"/><stop offset="1" stop-color="#FFF1BF" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4FBFB"/><stop offset="1" stop-color="#9CC9CC"/></linearGradient>
+  </defs>
+  <circle class="glow" cx="180" cy="120" r="165" fill="url(#gg)"/>
+  <ellipse cx="180" cy="252" rx="150" ry="13" fill="#04282A" opacity=".5"/>
+  <g class="inside">
+    <path d="M58 128 Q180 98 302 128 L302 140 L58 140 Z" fill="#5A3608"/>
+    <ellipse cx="180" cy="86" rx="36" ry="46" fill="url(#gm)" stroke="#C98A1C" stroke-width="7"/>
+    <path d="M164 64 q10 -10 22 -8" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <rect x="172" y="128" width="16" height="16" fill="#C98A1C"/>
+    <g fill="#FFE08A"><circle cx="96" cy="130" r="9"/><circle cx="112" cy="126" r="8"/><circle cx="250" cy="128" r="9"/><circle cx="266" cy="131" r="7"/></g>
+    <path d="M128 132 l8 -12 8 12 -8 8z M222 130 l7 -10 7 10 -7 7z" fill="#E8644E"/>
+  </g>
+  <g>
+    <rect x="50" y="132" width="260" height="112" rx="12" fill="url(#gb)"/>
+    <path d="M50 170H310M50 208H310" stroke="#A86F12" stroke-width="3" opacity=".55"/>
+    <rect x="80" y="132" width="20" height="112" fill="#7A4A0E"/><rect x="260" y="132" width="20" height="112" fill="#7A4A0E"/>
+    <g fill="#F6D28A"><circle cx="90" cy="146" r="3.5"/><circle cx="90" cy="230" r="3.5"/><circle cx="270" cy="146" r="3.5"/><circle cx="270" cy="230" r="3.5"/></g>
+    <path d="M52 140 H308" stroke="#FFE7A8" stroke-width="3" opacity=".7"/>
+  </g>
+  <g class="lid">
+    <path d="M48 134 C48 80 100 60 180 60 C260 60 312 80 312 134 Z" fill="url(#gl)"/>
+    <path d="M80 134 C80 92 84 74 90 68 L100 67 C96 76 100 100 100 134 Z M280 134 C280 92 276 74 270 68 L260 67 C264 76 260 100 260 134 Z" fill="#7A4A0E"/>
+    <path d="M60 104 C80 80 120 70 180 70" stroke="#FFF0C4" stroke-width="5" stroke-linecap="round" fill="none" opacity=".8"/>
+    <rect x="44" y="128" width="272" height="10" rx="5" fill="#B87A16"/>
+  </g>
+  <g class="padlock">
+    <path d="M166 150 v-14 a14 14 0 0 1 28 0 v14" fill="none" stroke="#5A3608" stroke-width="7"/>
+    <rect x="154" y="148" width="52" height="46" rx="9" fill="#5A3608"/>
+    <rect x="159" y="153" width="42" height="36" rx="6" fill="#F6B23C"/>
+    <circle cx="180" cy="167" r="5" fill="#5A3608"/><rect x="177.5" y="169" width="5" height="12" rx="2.5" fill="#5A3608"/>
+  </g>
+  </svg>`;
+}
+
+/* --- Ansichten --- */
+function viewStart() {
+  const saved = S.start && !S.opened;
+  return `<div class="sky"><div class="start">
+    <div>
+      <h1>Der verschlossene Schatz</h1>
+      <p class="story">Erinnert ihr euch an unsere Schatzkiste? Jetzt ist sie verschlossen, und der Schlüssel ist weg. Sie öffnet sich nur mit einem geheimen Lösungswort. Jeder Buchstabe ist in einem Raum versteckt, und jeder Raum gehört zu einer Stunde unserer Einheit. Schafft ihr es, alle sechs Räume zu knacken?</p>
+      <ul class="rules">
+        <li>Bibeln bereitlegen: Ihr braucht sie in jedem Raum.</li>
+        <li>Die Räume dürft ihr in beliebiger Reihenfolge öffnen.</li>
+        <li>Jeder geknackte Raum verrät einen Buchstaben. Tragt ihn in euren Laufzettel ein.</li>
+        <li>Pro Raum gibt es einen Tipp. Jeder Tipp kostet 1 Strafminute.</li>
+        <li>Bei einer falschen Antwort klemmt das Schloss 10 Sekunden.</li>
+      </ul>
+      ${saved ? `<div class="resume"><span>Gruppe <b>${esc(S.group)}</b> spielt schon (${doneCount()} von 6 Räumen).</span><button class="btn" data-act="resume">Weiterspielen</button></div>` : `
+      <form class="namerow" id="nameform"><input id="gname" maxlength="30" placeholder="Euer Gruppenname" autocomplete="off" aria-label="Gruppenname"><button class="btn" id="go" disabled>Uhr starten</button></form>`}
+      ${saved ? `<p style="margin-top:12px"><button class="link" style="color:#cfe3e2" data-act="askreset">Neues Spiel beginnen</button></p>` : ""}
+    </div>
+    <div class="chestbox">${chest(false)}</div>
+  </div></div>`;
+}
+function bar() {
+  return `<div class="bar"><span class="grp">Gruppe ${esc(S.group)}</span>
+    <span class="pill">Zeit <b id="clock">${fmt(elapsed())}</b></span>
+    <span class="pill">Tipps <b>${hintCount()}</b>${hintCount() ? ` <span>(+${hintCount()} Min.)</span>` : ""}</span></div>`;
+}
+function viewMap() {
+  const all = doneCount() === 6;
+  const slots = ROOMS.map(r => `<div class="slot${roomDone(r) ? " got" : ""}">${roomDone(r) ? r.letter : ""}<small>${roomDone(r) ? "" : r.n}</small></div>`).join("");
+  const doors = ROOMS.map(r => {
+    const done = roomDone(r);
+    const dots = r.steps.map(st => `<i class="${S.solved[st.id] ? "on" : ""}"></i>`).join("");
+    return `<button class="door${r.dark ? " dark" : ""}" style="--c:${col(r)}" data-act="open" data-n="${r.n}" aria-label="Raum ${r.n}: ${esc(r.name)}${done ? ", geknackt" : ""}">
+      ${done ? `<span class="won">${r.letter}</span>` : ""}
+      <span class="ic">${icon(r, 52)}</span><span class="nr">Raum ${r.n}</span><span class="dn">${esc(r.name)}</span><span class="dots">${dots}</span></button>`;
+  }).join("");
+  return `<div class="sky">${bar()}<div class="map">
+    <section class="treasure">
+      <div class="chestbox">${chest(false)}</div>
+      <h2>Die Schatzkiste</h2>
+      <p>${all ? "Alle Buchstaben gefunden! Gebt das Lösungswort ein." : `${doneCount()} von 6 Buchstaben gefunden`}</p>
+      <div class="slots">${slots}</div>
+      ${all ? `<form class="lockin" id="lockform"><input id="lockword" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Lösungswort"><button class="btn" id="lockbtn">Schatzkiste öffnen</button></form><p class="msg" id="lockmsg"></p>`
+            : `<p style="color:#cfe3e2;font-size:15px">Das Lösungsfeld öffnet sich, wenn alle sechs Räume geknackt sind.</p>`}
+    </section>
+    <section class="doors" aria-label="Die sechs Räume">${doors}</section>
+  </div></div>`;
+}
+function stepBody(st) {
+  const a = S.ans[st.id];
+  if (st.type === "choice") return `<div class="opts">${st.options.map((o, k) => `<button class="opt${a === k ? " sel" : ""}" data-act="pick" data-id="${st.id}" data-k="${k}">${esc(o)}</button>`).join("")}</div>`;
+  if (st.type === "multi") return `<div class="chips multi">${st.options.map((o, k) => `<button class="chip${(a || []).includes(k) ? " sel" : ""}" data-act="toggle" data-id="${st.id}" data-k="${k}" aria-pressed="${(a || []).includes(k)}">${esc(o)}</button>`).join("")}</div>`;
+  if (st.type === "text" || st.type === "number") {
+    const num = st.type === "number";
+    return `<label class="gap">${esc(st.pre || "")}<input id="in-${st.id}" data-id="${st.id}" class="${num ? "num" : ""}" ${num ? 'inputmode="numeric"' : ""} autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(a || "")}" aria-label="Antwort">${esc((st.post || "").replace(/^-/, "‑"))}</label>`;
+  }
+  if (st.type === "sort") {
+    const cur = a || st.items.map(() => -1), s = sel[st.id];
+    const chip = k => `<button class="chip${cur[k] >= 0 ? " inbin" : ""}${s === k ? " sel" : ""}" data-act="grab" data-id="${st.id}" data-k="${k}">${esc(st.items[k])}</button>`;
+    const pool = st.items.map((_, k) => k).filter(k => cur[k] < 0).map(chip).join("");
+    const bins = st.bins.map((b, j) => `<div class="bin${s !== undefined ? " ready" : ""}" role="button" tabindex="0" data-act="drop" data-id="${st.id}" data-k="${j}"><h4>${esc(b)}</h4><div class="chips">${st.items.map((_, k) => k).filter(k => cur[k] === j).map(chip).join("")}</div></div>`).join("");
+    return `<p style="margin:0 0 8px;color:var(--grey)">Tippt erst ein Kärtchen an, dann das richtige Feld.</p><div class="pool chips">${pool}</div><div class="bins">${bins}</div>`;
+  }
+  if (st.type === "order") {
+    const cur = a || st.items.map(() => 0);
+    return `<p style="margin:0 0 8px;color:var(--grey)">Tippt die Kärtchen in der richtigen Reihenfolge an. Nochmal antippen nimmt die Zahl weg.</p><div class="orders">${st.items.map((it, k) => `<button class="ord${cur[k] ? " has" : ""}" data-act="num" data-id="${st.id}" data-k="${k}"><span class="n">${cur[k] || ""}</span><span>${esc(it)}</span></button>`).join("")}</div>`;
+  }
+  return "";
+}
+function solvedText(st) {
+  if (st.type === "choice") return st.options[st.answer];
+  if (st.type === "multi") return st.answer.map(k => st.options[k]).join(", ");
+  if (st.type === "sort") return st.bins.map((b, j) => `${b}: ${st.items.filter((_, k) => st.answer[k] === j).join(", ")}`).join(" · ");
+  if (st.type === "order") return st.items.map((it, k) => [st.answer[k], it]).sort((x, y) => x[0] - y[0]).map(x => x[1]).join(" → ");
+  return [st.pre, st.solution, st.post].filter(Boolean).join(" ");
+}
+function viewRoom() {
+  const r = room(S.room);
+  const steps = r.steps.map(st => {
+    const done = S.solved[st.id];
+    return `<article class="step${done ? " done" : ""}" id="st-${st.id}">
+      <div class="sh"><span class="lbl">${st.id.slice(1)})</span><p class="q">${esc(st.q)}</p>${lockSvg(done ? "#1E8A5A" : fg(r))}</div>
+      ${done ? `<p class="solved">Schloss offen! <span>${esc(solvedText(st))}</span></p>`
+             : `<div class="body">${stepBody(st)}</div><div class="foot"><button class="chk" data-act="check" data-id="${st.id}" ${filled(st) ? "" : "disabled"}>Schloss öffnen</button><span class="fb" id="fb-${st.id}"></span></div>`}
+    </article>`;
+  }).join("");
+  const h = S.hints[r.n];
+  return `<div class="room" style="--c:${col(r)};--t:${tint(r)};--c2:${fg(r)}">
+    <header class="rhead${r.dark ? " dark" : ""}"><div class="in">
+      <button class="back" data-act="map">← Zur Schatzkarte</button>
+      <span class="ic">${icon(r, 64)}</span>
+      <div><h2>Raum ${r.n} · ${esc(r.name)}</h2><p class="tp">${esc(r.topic)}</p></div>
+      <div class="clock">Zeit<b id="clock">${fmt(elapsed())}</b></div>
+    </div></header>
+    <div class="steps">${steps}</div>
+    <div class="hintbox"><div class="hint${h ? " shown" : ""}">${h ? `<p><b>Tipp:</b> ${esc(r.hint)}</p>` : `<p>Ihr kommt nicht weiter? Ihr dürft einen Tipp ansehen. Er kostet 1 Strafminute.</p><button class="btn light" data-act="askhint">Tipp ansehen</button>`}</div></div>
+  </div>`;
+}
+function viewEnd() {
+  return `<div class="sky"><div class="end">
+    <div class="chestbox">${chest(true)}</div>
+    <div>
+      <h1>Du bist Gottes Schatz.</h1>
+      <p class="sub">Einzigartig und angenommen.</p>
+      <div class="res">
+        <div><span>Gruppe</span><b>${esc(S.group)}</b></div>
+        <div><span>Spielzeit</span><b>${fmt(elapsed())}</b></div>
+        <div><span>Tipps</span><b>${hintCount()} (+${hintCount()} Min.)</b></div>
+        <div><span>Gesamtzeit</span><b>${fmt(total())}</b></div>
+      </div>
+      <p>Ihr habt die Schatzkiste geöffnet! Meldet euch leise bei eurer Lehrkraft und tragt eure Zeit in den Laufzettel ein.</p>
+      <p><button class="link" style="color:#cfe3e2" data-act="askreset">Neues Spiel (nur für die Lehrkraft)</button></p>
+    </div>
+  </div></div>`;
+}
+function viewModal() {
+  if (!modal) return "";
+  if (modal.type === "hint") return `<div class="veil"><div class="dlg" role="dialog" aria-modal="true"><h3>Tipp ansehen?</h3><p>Der Tipp kostet eure Gruppe 1 Strafminute.</p><div class="row"><button class="btn" data-act="hint">Ja, Tipp zeigen</button><button class="btn light" data-act="close">Abbrechen</button></div></div></div>`;
+  if (modal.type === "won") { const r = room(modal.room); return `<div class="veil"><div class="dlg" role="dialog" aria-modal="true"><h3>Raum ${r.n} geknackt!</h3><p>Euer Buchstabe:</p><div class="big">${r.letter}</div><p>Tragt ihn in euren Laufzettel bei Raum ${r.n} ein.</p><div class="row"><button class="btn" data-act="map">Zur Schatzkarte</button></div></div></div>`; }
+  if (modal.type === "reset") return `<div class="veil"><div class="dlg" role="dialog" aria-modal="true"><h3>Neues Spiel?</h3><p>Der Spielstand dieser Gruppe wird gelöscht. Das sollte nur die Lehrkraft machen.</p><div class="row"><button class="btn" data-act="reset">Ja, neu beginnen</button><button class="btn light" data-act="close">Abbrechen</button></div></div></div>`;
+  return "";
+}
+function render() {
+  const v = S.view;
+  app.innerHTML = (v === "map" ? viewMap() : v === "room" ? viewRoom() : v === "end" ? viewEnd() : viewStart()) + viewModal();
+  if (v === "end") requestAnimationFrame(() => setTimeout(() => { const c = $(".chest"); if (c) c.classList.add("open"); }, 60));
+  tick();
+}
+function go(view, n) { S.view = view; if (n) S.room = n; modal = null; save(); render(); window.scrollTo(0, 0); }
+
+/* --- Uhr und klemmende Schlösser --- */
+function tick() {
+  const c = $("#clock"); if (c) c.textContent = fmt(elapsed());
+  const now = Date.now();
+  document.querySelectorAll(".chk").forEach(b => {
+    const id = b.dataset.id, until = S.cool[id] || 0, st = ROOMS.flatMap(r => r.steps).find(x => x.id === id);
+    if (until > now) { b.disabled = true; b.textContent = `Schloss klemmt … ${Math.ceil((until - now) / 1000)}`; }
+    else { b.textContent = "Schloss öffnen"; b.disabled = !filled(st); }
+  });
+  const lb = $("#lockbtn");
+  if (lb) { const until = S.cool.final || 0; lb.disabled = until > now; lb.textContent = until > now ? `Schloss klemmt … ${Math.ceil((until - now) / 1000)}` : "Schatzkiste öffnen"; }
+}
+
+/* --- Bedienung --- */
+const stepOf = id => ROOMS.flatMap(r => r.steps).find(st => st.id === id);
+app.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act, id = b.dataset.id, k = Number(b.dataset.k), st = id ? stepOf(id) : null;
+  if (act === "resume") return go(S.opened ? "end" : "map");
+  if (act === "open") return go("room", Number(b.dataset.n));
+  if (act === "map") return go("map");
+  if (act === "close") { modal = null; return render(); }
+  if (act === "askhint") { modal = {type: "hint"}; return render(); }
+  if (act === "hint") { S.hints[S.room] = true; modal = null; save(); return render(); }
+  if (act === "askreset") { modal = {type: "reset"}; return render(); }
+  if (act === "reset") { S = blank(); sel = {}; modal = null; save(); return render(); }
+  if (act === "pick") { S.ans[id] = k; save(); return render(); }
+  if (act === "toggle") { const a = new Set(S.ans[id] || []); a.has(k) ? a.delete(k) : a.add(k); S.ans[id] = [...a]; save(); return render(); }
+  if (act === "grab") { sel[id] = sel[id] === k ? undefined : k; return render(); }
+  if (act === "drop") { if (sel[id] === undefined) return; const a = S.ans[id] || st.items.map(() => -1); a[sel[id]] = k; S.ans[id] = a; sel[id] = undefined; save(); return render(); }
+  if (act === "num") {
+    const a = S.ans[id] || st.items.map(() => 0);
+    if (a[k]) { const v = a[k]; for (let i = 0; i < a.length; i++) if (a[i] >= v) a[i] = a[i] === v ? 0 : a[i] - 1; }
+    else a[k] = Math.max(0, ...a) + 1;
+    S.ans[id] = a; save(); return render();
+  }
+  if (act === "check") {
+    if ((S.cool[id] || 0) > Date.now() || !filled(st)) return;
+    const res = check(st);
+    if (res.ok) {
+      S.solved[id] = true; save();
+      const r = room(S.room);
+      if (roomDone(r)) { modal = {type: "won", room: r.n}; }
+      return render();
+    }
+    S.cool[id] = Date.now() + COOL; save(); render();
+    const fb = $("#fb-" + id); if (fb) { fb.textContent = res.msg || "Noch nicht richtig."; fb.className = "fb bad"; }
+    const card = $("#st-" + id); if (card) { card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake"); }
+  }
+});
+app.addEventListener("input", e => {
+  const t = e.target;
+  if (t.id === "gname") { const g = $("#go"); if (g) g.disabled = !t.value.trim(); return; }
+  if (t.dataset && t.dataset.id) { S.ans[t.dataset.id] = t.value; save(); tick(); }
+});
+app.addEventListener("keydown", e => {
+  const t = e.target;
+  if ((e.key === "Enter" || e.key === " ") && t.getAttribute && t.getAttribute("role") === "button") { e.preventDefault(); t.click(); return; }
+  if (e.key === "Enter" && t.dataset && t.dataset.id && t.tagName === "INPUT") { e.preventDefault(); const b = document.querySelector(`.chk[data-id="${t.dataset.id}"]`); if (b && !b.disabled) b.click(); }
+});
+app.addEventListener("submit", e => {
+  e.preventDefault();
+  if (e.target.id === "nameform") {
+    const g = $("#gname").value.trim(); if (!g) return;
+    S = blank(); S.group = g; S.start = Date.now(); go("map");
+  }
+  if (e.target.id === "lockform") {
+    if ((S.cool.final || 0) > Date.now()) return;
+    const w = norm($("#lockword").value).replace(/ /g, "");
+    if (w === WORD.toLowerCase()) { S.end = Date.now(); S.opened = true; go("end"); return; }
+    S.cool.final = Date.now() + COOL; save();
+    const m = $("#lockmsg"); m.textContent = "Das Schloss bleibt zu. Schaut euch die Reihenfolge der Räume an!"; m.className = "msg bad";
+    const f = $("#lockform"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); tick();
+  }
+});
+
+window.claude?.hot?.snapshot?.(() => S);
+function start(data) {
+  let d = data && data.v === 1 ? data : null;
+  if (!d) { try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 1) d = x; } catch (e) {} }
+  if (d) S = Object.assign(blank(), d);
+  if (S.view !== "start" && !S.start) S.view = "start";
+  render();
+  setInterval(tick, 1000);
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
